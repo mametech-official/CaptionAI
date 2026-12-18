@@ -458,7 +458,7 @@ fun EditorScreen(
     if (showLang) {
         LanguageDialog(
             selected = state.language,
-            hasKey = vm.settings.apiKey.isNotBlank(),
+            hasKey = vm.settings.activeKey().isNotBlank(),
             onDismiss = { showLang = false },
             onOpenSettings = { showLang = false; onOpenSettings() },
             onStart = { code ->
@@ -755,7 +755,7 @@ private fun LanguageDialog(
                 }
                 if (!hasKey) {
                     Spacer(Modifier.height(8.dp))
-                    Text("OpenAI API anahtarı girilmemiş.", color = Color(0xFFFFC107), fontSize = 12.sp)
+                    Text("Seçili sağlayıcının API anahtarı girilmemiş.", color = Color(0xFFFFC107), fontSize = 12.sp)
                 }
             }
         },

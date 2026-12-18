@@ -9,6 +9,7 @@ import com.captionai.app.data.AudioExtractor
 import com.captionai.app.data.Caption
 import com.captionai.app.data.CaptionPresets
 import com.captionai.app.data.CaptionStyle
+import com.captionai.app.data.GeminiClient
 import com.captionai.app.data.HighlightColor
 import com.captionai.app.data.SettingsStore
 import com.captionai.app.data.WhisperClient
@@ -62,6 +63,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
 
     val settings: SettingsStore by lazy { SettingsStore(app) }
     private val whisper = WhisperClient()
+    private val gemini = GeminiClient()
 
     private val _state = MutableStateFlow(EditorState())
     val state: StateFlow<EditorState> = _state.asStateFlow()
@@ -193,8 +195,12 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
         transcribeJob?.cancel()
         transcribeJob = viewModelScope.launch {
             try {
-                if (settings.apiKey.isBlank()) {
-                    throw IllegalStateException("API anahtarı girilmemiş. Ayarlar'dan OpenAI anahtarınızı ekleyin.")
+                val useGemini = settings.provider == "gemini"
+                val key = settings.activeKey()
+                if (key.isBlank()) {
+                    throw IllegalStateException(
+                        "API anahtarı girilmemiş. Ayarlar'dan " + (if (useGemini) "Gemini" else "OpenAI") + " anahtarınızı ekleyin."
+                    )
                 }
                 _state.update { it.copy(transcribe = TranscribeState.Running("Videodan ses çıkarılıyor…", 0f)) }
                 val out = File(getApplication<Application>().cacheDir, "audio/extracted.m4a")
@@ -206,10 +212,17 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
                 _state.update {
-                    it.copy(transcribe = TranscribeState.Running("Whisper konuşmayı yazıya döküyor…", null))
+                    it.copy(
+                        transcribe = TranscribeState.Running(
+                            (if (useGemini) "Gemini" else "Whisper") + " konuşmayı yazıya döküyor…", null
+                        )
+                    )
                 }
                 val lang = if (s.language == "auto") null else s.language
-                val words = whisper.transcribe(settings.apiKey, out, lang)
+                val words = if (useGemini)
+                    gemini.transcribe(key, settings.geminiModel, out, lang, s.durationMs)
+                else
+                    whisper.transcribe(key, out, lang)
                 val caps = buildCaptions(words)
                 commit("captions") { it.copy(captions = caps, transcribe = TranscribeState.Idle) }
                 out.delete()
