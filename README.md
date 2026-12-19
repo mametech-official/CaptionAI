@@ -1,14 +1,9 @@
-# Metinden Sese (MAME TECH)
+# CaptionAI
+Otomatik altyazı video editörü (Kotlin, Compose, Media3, Whisper).
 
-Cihaz icinde, internetsiz, ucretsiz Turkce TTS. Piper (fettah) modeli + sherpa-onnx.
-
-## Derleme
-GitHub'a push edince Actions otomatik calisir:
-- sherpa-onnx AAR dosyasini ve Turkce modeli kendisi indirir
-- APK'yi derler ve "MetindenSese-debug-apk" adiyla Artifacts'a koyar
-
-Baska bir Turkce ses istersen `.github/workflows/build.yml` icindeki `MODEL`
-degerini (`vits-piper-tr_TR-dfki-medium`, `vits-piper-tr_TR-fahrettin-medium`)
-ve `MainActivity.kt` icindeki `modelDir` / `modelFile` degerlerini degistir.
-
-MAME TECH (Innovation Hub) - Muhammed Mame - mametech.arge@gmail.com
+## Telefondan GitHub'a yükleme
+1. github.com'da yeni boş repo aç (Add file > Upload files ile bu zip'i yükleyebilirsin).
+2. Repo'da `.github/workflows/unpack.yml` ve `.github/workflows/build.yml` dosyalarını web editörüyle (Add file > Create new file) elle oluştur, içeriğini zip'teki dosyalardan yapıştır.
+3. `CaptionAI.zip` dosyasını repo köküne yükle (Add file > Upload files). unpack workflow'u zip'i açar.
+4. Actions > "Build Debug APK" > Run workflow. Bitince run sayfasında Artifacts > CaptionAI-debug-apk indir, zip'ten APK'yı çıkarıp kur.
+5. Uygulamada Ayarlar'dan OpenAI API anahtarını gir.
